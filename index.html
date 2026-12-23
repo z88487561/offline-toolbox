@@ -125,6 +125,8 @@ function routeFiles(list){
   const kind=kindOf(files[0]);const opts=kind&&OPEN_WITH[kind];
   if(!opts){toast('不支援的檔案類型');return}
   const same=files.filter(f=>kindOf(f)===kind);
+  if(same.length<files.length)toast(`只開啟同類型的 ${same.length} 個檔案，略過 ${files.length-same.length} 個`);
+  if(same.length<files.length)toast('另有 '+(files.length-same.length)+' 個不同類型的檔案未處理，請分開開啟');
   if(opts.length===1)return sendFiles(opts[0],same);
   $('dlgInfo').textContent=same.length+' 個檔案';const box=$('dlgOpts');box.innerHTML='';
   opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.label;
@@ -174,7 +176,7 @@ if('serviceWorker' in navigator){
       if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
       reg.addEventListener('updatefound',()=>{const w=reg.installing;
         w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
-      let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()});
+      let rl=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()});
       navigator.serviceWorker.ready.then(()=>{if(!localStorage.getItem('ws:cached')){localStorage.setItem('ws:cached','1');toast('已可離線使用 ✓')}});
     }catch(e){console.warn('SW 註冊失敗',e)}
     pullShared();

@@ -393,7 +393,8 @@
                 const outputWidth = Math.max(1, Math.round(finalW));
                 const outputHeight = Math.max(1, Math.round(finalH));
                 cvs.width = outputWidth; cvs.height = outputHeight;
-                cvs.getContext('2d').drawImage(img, 0, 0, outputWidth, outputHeight);
+                const rc = cvs.getContext('2d'); rc.fillStyle = '#ffffff'; rc.fillRect(0, 0, outputWidth, outputHeight);
+                rc.drawImage(img, 0, 0, outputWidth, outputHeight);
                 await saveCanvas(cvs, `res-${files[i].name.replace(/\.[^/.]+$/, '')}.jpg`, 0.85, 'image/jpeg');
                 await new Promise(r => setTimeout(r, 400));
             }

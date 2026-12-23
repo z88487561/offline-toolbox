@@ -440,20 +440,19 @@
             
 
             if (type === 'number') {
-
-                const pages = currentPdfDoc.getPages();
-
-                for (let i = 0; i < pages.length; i++) {
-
-                    pages[i].drawText(`${i + 1} / ${pages.length}`, { x: pages[i].getSize().width/2 - 20, y: 20, size: 12 });
-
-                }
-
-                downloadBlob(await currentPdfDoc.save(), `${currentFileName}-numbered.pdf`);
-
+                const copy = await PDFDocument.load(await currentPdfDoc.save());
+                const font = await copy.embedFont(PDFLib.StandardFonts.Helvetica);
+                const pages = copy.getPages();
+                pages.forEach((page, i) => {
+                    const text = `${i + 1} / ${pages.length}`, tw = font.widthOfTextAtSize(text, 12);
+                    const { x, y, width: w, height: h } = page.getCropBox();
+                    const a = ((page.getRotation().angle % 360) + 360) % 360;
+                    const [px, py] = a === 90 ? [x + w - 20, y + h/2 - tw/2] : a === 180 ? [x + w/2 + tw/2, y + h - 20]
+                        : a === 270 ? [x + 20, y + h/2 + tw/2] : [x + w/2 - tw/2, y + 20];
+                    page.drawText(text, { x: px, y: py, size: 12, font, rotate: PDFLib.degrees(a) });
+                });
+                downloadBlob(await copy.save(), `${currentFileName}-numbered.pdf`);
             }
-
-
 
             if (type === 'delete') {
 
